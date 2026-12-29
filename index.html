@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Star Medical Store</title>
+<style>
+body{font-family:sans-serif;margin:0;background:#eef6f3;color:#123}
+header{background:#087f5b;color:#fff;padding:16px;text-align:center}
+main{max-width:700px;margin:auto;padding:12px}
+.card{background:#fff;border-radius:12px;padding:14px;margin:12px 0;box-shadow:0 2px 8px #0002}
+input,button,select{width:100%;padding:12px;margin:5px 0;border:1px solid #bbb;border-radius:8px;font-size:16px;box-sizing:border-box}
+button{background:#087f5b;color:#fff;border:0;font-weight:bold}
+.red{background:#c92a2a}.item{border-bottom:1px solid #ddd;padding:10px 0}
+small{color:#555}.row{display:flex;gap:8px}.row>*{flex:1}
+</style></head><body>
+<header><h2>⭐ Star Medical Store</h2><div>Hata</div></header>
+<main>
+<div class="card" id="login"><h3>Login</h3>
+<input id="pin" type="password" inputmode="numeric" placeholder="PIN likho (1234)">
+<button onclick="login()">Kholo</button></div>
+
+<div id="app" style="display:none">
+<div class="card"><h3>Dawai jodo</h3>
+<input id="name" placeholder="Dawai ka naam">
+<div class="row"><input id="qty" type="number" placeholder="Kitni hai">
+<input id="price" type="number" placeholder="Daam ₹"></div>
+<label>Expiry date</label><input id="exp" type="date">
+<button onclick="add()">Jodo</button></div>
+
+<div class="card"><h3>Dawai khojo / becho</h3>
+<input id="search" placeholder="Naam likho" oninput="show()">
+<div id="list"></div></div>
+
+<div class="card"><h3>Aaj ki bikri: ₹<span id="total">0</span></h3>
+<button class="red" onclick="resetDay()">Naya din shuru karo</button></div>
+</div></main>
+<script>
+let meds=JSON.parse(localStorage.meds||"[]");
+let total=+localStorage.total||0;
+function save(){localStorage.meds=JSON.stringify(meds);localStorage.total=total}
+function login(){if(pin.value=="1234"){loginBox()}else alert("PIN galat hai")}
+function loginBox(){document.getElementById("login").style.display="none";app.style.display="block";show()}
+function add(){
+ if(!name.value||!qty.value||!price.value)return alert("Naam, kitni hai aur daam likho");
+ meds.push({name:name.value,qty:+qty.value,price:+price.value,exp:exp.value});
+ name.value=qty.value=price.value=exp.value="";save();show();alert("Jud gayi")}
+function sell(i){
+ let n=+prompt(meds[i].name+" kitni bechi?","1");
+ if(!n||n>meds[i].qty)return alert("Itni dawai nahi hai");
+ meds[i].qty-=n;total+=n*meds[i].price;save();show();
+ alert("Bill: ₹"+(n*meds[i].price))}
+function del(i){if(confirm("Hata dein?")){meds.splice(i,1);save();show()}}
+function resetDay(){if(confirm("Aaj ki bikri zero kar dein?")){total=0;save();show()}}
+function show(){
+ document.getElementById("total").textContent=total;
+ let s=search.value.toLowerCase(),h="";
+ meds.forEach((m,i)=>{
+  if(!m.name.toLowerCase().includes(s))return;
+  let warn=m.qty<=5?" ⚠️ Kam bachi hai":"";
+  h+=`<div class="item"><b>${m.name}</b>${warn}<br>
+  <small>Bachi: ${m.qty} | Daam: ₹${m.price} | Expiry: ${m.exp||"-"}</small>
+  <div class="row"><button onclick="sell(${i})">Becho</button>
+  <button class="red" onclick="del(${i})">Hatao</button></div></div>`});
+ list.innerHTML=h||"<p>Koi dawai nahi hai</p>"}
+</script></body></html>
